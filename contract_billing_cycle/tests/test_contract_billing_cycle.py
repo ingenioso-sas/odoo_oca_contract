@@ -592,6 +592,39 @@ class TestContractBillingCycle(TestContractBase):
             places=2,
         )
 
+    def test_contract_line_optional_columns(self):
+        """Secondary columns must be optional in the contract line lists."""
+        from lxml import etree
+
+        view = self.env.ref("contract.contract_contract_form_view")
+        root = etree.fromstring(view.get_combined_arch())
+        expected = {
+            "uom_id": "hide",
+            "qty_type": "hide",
+            "qty_formula_id": "hide",
+            "automatic_price": "hide",
+            "invoice_discount_count": "hide",
+            "price_unit": "show",
+            "discount": "show",
+        }
+        for list_name in ("contract_line_fixed_ids", "contract_line_ids"):
+            for field_name, optional in expected.items():
+                node = root.find(
+                    f".//field[@name='{list_name}']/list/"
+                    f"field[@name='{field_name}']"
+                )
+                self.assertIsNotNone(
+                    node, f"{field_name} not found in {list_name}"
+                )
+                self.assertEqual(node.get("optional"), optional)
+
+        view = self.env.ref("contract.contract_line_tree_view")
+        root = etree.fromstring(view.get_combined_arch())
+        for field_name, optional in expected.items():
+            node = root.find(f".//field[@name='{field_name}']")
+            self.assertIsNotNone(node, f"{field_name} not found in tree view")
+            self.assertEqual(node.get("optional"), optional)
+
     def test_template_copies_billing_cycle_fields(self):
         template = self.env["contract.template"].create(
             {

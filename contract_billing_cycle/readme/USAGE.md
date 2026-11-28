@@ -132,6 +132,45 @@ la recurrencia, el intervalo y el tipo de facturación de la cabecera también
 cuando se crean por importación, plantilla o código. Si la línea trae esos
 valores explícitos, se respetan; la cabecera los actualizará cuando cambie.
 
+## Ocultar columnas de la tabla de líneas
+
+La tabla de líneas del contrato y la plantilla usan las **columnas opcionales
+nativas de Odoo**. En la cabecera de la tabla, abre el menú de tres puntos y
+elige **Columnas** para marcar o desmarcar las columnas.
+
+La preferencia es **por usuario**: cada usuario puede ocultar las columnas que
+no necesita sin afectar a los demás.
+
+Columnas visibles por defecto:
+
+- Producto
+- Descripción
+- Cantidad
+- Precio unitario
+- Descuento
+- Subtotal
+- Recurrencia (etiqueta combinada)
+- Fecha de inicio (solo en la lista con recurrencia por línea)
+- Próxima factura (solo en la lista con recurrencia por línea)
+
+En la lista que hereda la recurrencia de la cabecera, las fechas de inicio y
+próxima factura se controlan desde la cabecera y no se muestran en la tabla.
+
+Columnas ocultas por defecto, que se pueden activar cuando hagan falta:
+
+- Unidad de medida
+- Distribución analítica
+- Tipo de cantidad y fórmula de cantidad
+- Precio automático
+- Número de descuentos
+- Fecha de fin
+- Última fecha facturada
+- Recurrente mensual
+- Cliente en la lista de reportes
+
+La columna **Producto** se mantiene siempre visible porque identifica la línea.
+La columna **Descripción** se puede ocultar, pero se muestra por defecto.
+
 ## Recalcular fechas
 
 La acción **Recalcular fechas** de la línea respeta el día de facturación
