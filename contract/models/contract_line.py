@@ -63,6 +63,34 @@ class ContractLine(models.Model):
             else:
                 rec.display_name = rec.name or ""
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Inherit the header recurrence when ``line_recurrence`` is off.
+
+        The recurrence fields have defaults (monthly, interval 1, pre-paid),
+        so a programmatic create without those keys would keep the defaults
+        instead of the contract header values. The form works because it
+        sends the header values as defaults; this makes the same behaviour
+        apply to imports and other programmatic creates without overriding
+        values that were explicitly provided (for example, from a template).
+        """
+        Contract = self.env["contract.contract"]
+        for vals in vals_list:
+            contract_id = vals.get("contract_id")
+            if not contract_id:
+                continue
+            contract = Contract.browse(contract_id)
+            if contract.line_recurrence:
+                continue
+            for field in (
+                "recurring_rule_type",
+                "recurring_interval",
+                "recurring_invoicing_type",
+            ):
+                if field not in vals:
+                    vals[field] = contract[field]
+        return super().create(vals_list)
+
     @api.model
     def _compute_first_recurring_next_date(
         self,

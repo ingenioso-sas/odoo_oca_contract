@@ -57,6 +57,11 @@ class ContractTemplateLine(models.Model):
         readonly=False,
         string="Unit of Measure",
         domain="[('id', 'in', allowed_uom_ids)]",
+        help=(
+            "Unit of measure of the product. It is independent from the "
+            "invoicing recurrence; use the recurrence fields or the "
+            "recurrence label to know how often the line is invoiced."
+        ),
     )
 
     # === Pricing ===

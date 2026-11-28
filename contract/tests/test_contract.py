@@ -1697,6 +1697,69 @@ class TestContract(TestContractBase):
         for field in vals:
             self.assertEqual(vals[field], contract2.contract_line_ids[field])
 
+    def test_recurrency_inheritance_on_create(self):
+        """Lines must inherit the header recurrence on programmatic create."""
+        contract = self.env["contract.contract"].create(
+            {
+                "name": "Inheritance contract",
+                "partner_id": self.partner.id,
+                "line_recurrence": False,
+                "recurring_rule_type": "yearly",
+                "recurring_interval": 2,
+                "recurring_invoicing_type": "post-paid",
+                "contract_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product_1.id,
+                            "name": "Inherited line",
+                            "quantity": 1,
+                            "uom_id": self.product_1.uom_id.id,
+                            "price_unit": 100,
+                            "date_start": "2026-10-15",
+                            "date_end": "2026-10-15",
+                            "last_date_invoiced": "2026-10-15",
+                        }
+                    )
+                ],
+            }
+        )
+        line = contract.contract_line_ids
+        self.assertEqual(line.recurring_rule_type, "yearly")
+        self.assertEqual(line.recurring_interval, 2)
+        self.assertEqual(line.recurring_invoicing_type, "post-paid")
+
+    def test_line_recurrence_preserved_on_create(self):
+        """Line-level recurrence must not be overwritten by the header."""
+        contract = self.env["contract.contract"].create(
+            {
+                "name": "Line recurrence contract",
+                "partner_id": self.partner.id,
+                "line_recurrence": True,
+                "recurring_rule_type": "monthly",
+                "recurring_interval": 1,
+                "contract_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product_1.id,
+                            "name": "Yearly line",
+                            "quantity": 1,
+                            "uom_id": self.product_1.uom_id.id,
+                            "price_unit": 100,
+                            "recurring_rule_type": "yearly",
+                            "recurring_interval": 12,
+                            "recurring_invoicing_type": "post-paid",
+                            "date_start": "2026-10-15",
+                            "recurring_next_date": "2027-10-15",
+                        }
+                    )
+                ],
+            }
+        )
+        line = contract.contract_line_ids
+        self.assertEqual(line.recurring_rule_type, "yearly")
+        self.assertEqual(line.recurring_interval, 12)
+        self.assertEqual(line.recurring_invoicing_type, "post-paid")
+
     def test_currency(self):
         currency_eur = self.env.ref("base.EUR")
         currency_cad = self.env.ref("base.CAD")
