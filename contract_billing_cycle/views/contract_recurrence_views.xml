@@ -29,8 +29,9 @@
             <xpath expr="//field[@name='contract_line_ids']" position="after">
                 <div class="text-muted small mt-2">
                     La cantidad es el número de unidades por factura; no es
-                    el intervalo de recurrencia. El intervalo se configura en
-                    cada línea.
+                    el intervalo de recurrencia. La unidad de medida pertenece
+                    al producto y tampoco cambia con la recurrencia. El
+                    intervalo se configura en cada línea.
                 </div>
             </xpath>
         </field>
@@ -117,8 +118,9 @@
             <xpath expr="//field[@name='contract_line_ids']" position="after">
                 <div class="text-muted small mt-2">
                     La cantidad es el número de unidades por factura; no es
-                    el intervalo de recurrencia. El intervalo se configura en
-                    cada línea.
+                    el intervalo de recurrencia. La unidad de medida pertenece
+                    al producto y tampoco cambia con la recurrencia. El
+                    intervalo se configura en cada línea.
                 </div>
             </xpath>
         </field>

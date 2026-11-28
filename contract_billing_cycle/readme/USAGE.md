@@ -116,10 +116,21 @@ Ese es el intervalo real de la línea. No confundirlo con:
   para que las líneas hereden la cabecera.
 - **Total mensual recurrente (`monthly_recurring`):** es el equivalente
   mensual del precio, no el importe de la factura.
+- **Unidad de medida (`uom_id`):** es la unidad del **producto** (Unidades,
+  Horas, kg, etc.). No es la recurrencia. Si el producto tiene una unidad
+  llamada **Mes(es)**, la columna seguirá mostrando **Mes(es)** aunque la
+  línea se facture cada año. Para que esa columna diga **Año(s)**, cambie la
+  unidad de medida del producto; si solo quiere ver la frecuencia de
+  facturación, use la etiqueta **Cada 1 año · Pospago**.
 
 Si el precio es mensual pero se factura cada 12 meses, use cantidad 12 o un
 precio unitario igual al precio mensual × 12. El intervalo no multiplica
 automáticamente la cantidad ni el precio.
+
+Cuando **Recurrencia por línea** está desmarcado, las líneas nuevas heredan
+la recurrencia, el intervalo y el tipo de facturación de la cabecera también
+cuando se crean por importación, plantilla o código. Si la línea trae esos
+valores explícitos, se respetan; la cabecera los actualizará cuando cambie.
 
 ## Recalcular fechas
 

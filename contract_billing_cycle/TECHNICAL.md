@@ -49,6 +49,18 @@ The quantity remains the number of units per invoice. It is independent from
 the recurrence interval; the module only adds the warning and the explanatory
 label/note.
 
+The `uom_id` field is the product unit of measure. It is also independent from
+the recurrence: a product with a "Month(s)" UoM keeps that value even when the
+line is invoiced yearly. The recurrence label is the authoritative display for
+the invoicing frequency.
+
+When `line_recurrence` is disabled, `contract.line.create` fills the missing
+recurrence fields (`recurring_rule_type`, `recurring_interval`,
+`recurring_invoicing_type`) from the contract header. This covers imports and
+other programmatic creates, which previously kept the field defaults (monthly,
+interval 1, pre-paid) instead of the header values. Explicitly provided values
+are preserved and the header still updates them when it changes.
+
 ## Billing anchor
 
 `contract.line._compute_recurring_next_date()` calls the standard computation
