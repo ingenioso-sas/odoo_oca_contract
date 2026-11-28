@@ -338,6 +338,61 @@ class TestContractBillingCycle(TestContractBase):
         self.assertEqual(line.next_period_date_end, date(2027, 11, 4))
         self._assert_recalculated(line, date(2027, 11, 5))
 
+    def test_recurrence_label(self):
+        contract = self._create_contract(
+            line_overrides={
+                "recurring_rule_type": "monthly",
+                "recurring_interval": 12,
+            }
+        )
+        line = contract.contract_line_ids
+        self.assertEqual(line.recurrence_label, "Cada 12 meses · Pospago")
+
+        line.write(
+            {
+                "recurring_rule_type": "yearly",
+                "recurring_interval": 1,
+            }
+        )
+        self.assertEqual(line.recurrence_label, "Cada 1 año · Pospago")
+
+        line.write({"recurring_invoicing_type": "pre-paid"})
+        self.assertEqual(line.recurrence_label, "Cada 1 año · Prepago")
+
+    def test_quantity_is_not_the_recurrence_interval(self):
+        contract = self._create_contract(
+            line_overrides={
+                "recurring_rule_type": "monthly",
+                "recurring_interval": 12,
+            }
+        )
+        line = contract.contract_line_ids
+        self.assertEqual(line.quantity, 1.0)
+        self.assertEqual(line.recurring_interval, 12)
+        self.assertEqual(line.recurrence_label, "Cada 12 meses · Pospago")
+
+    def test_line_recurrence_warning(self):
+        contract = self._create_contract(
+            line_overrides={
+                "recurring_rule_type": "yearly",
+                "recurring_interval": 1,
+            }
+        )
+        self.assertTrue(contract.line_recurrence_warning)
+        self.assertIn("no coincide", contract.line_recurrence_warning)
+        self.assertIn("Service", contract.line_recurrence_warning)
+
+        contract.write(
+            {
+                "recurring_rule_type": "yearly",
+                "recurring_interval": 1,
+            }
+        )
+        self.assertFalse(contract.line_recurrence_warning)
+
+        contract.write({"line_recurrence": False})
+        self.assertFalse(contract.line_recurrence_warning)
+
     # === FREE TRIAL === #
 
     @freeze_time("2026-11-25")

@@ -7,6 +7,18 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page name="billing_cycle" string="Ciclo de facturación">
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        invisible="not line_recurrence_warning"
+                    >
+                        <field
+                            name="line_recurrence_warning"
+                            readonly="1"
+                            nolabel="1"
+                            class="border-0 bg-transparent p-0"
+                        />
+                    </div>
                     <group>
                         <group>
                             <field name="billing_anchor_day" />

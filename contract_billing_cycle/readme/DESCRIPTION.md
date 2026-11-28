@@ -10,7 +10,9 @@ Adds a calendar billing cycle for post-paid contracts:
   percentage discount (default 100%) and prorated across the invoices that
   cover the trial range;
 - an optional **zero invoice policy** to create or skip invoices whose total
-  is zero.
+  is zero;
+- a combined recurrence label and a warning when the contract header
+  recurrence differs from the line recurrence.
 
 The module is designed for post-paid contracts. It reuses
 `contract_invoice_discount` for the trial and

@@ -1,11 +1,50 @@
 # Copyright 2026 PayOnline Ing
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo import models
+from odoo import api, fields, models
 
 
 class ContractContract(models.Model):
     _inherit = "contract.contract"
+
+    line_recurrence_warning = fields.Text(
+        string="Line Recurrence Warning",
+        compute="_compute_line_recurrence_warning",
+    )
+
+    @api.depends(
+        "line_recurrence",
+        "recurring_rule_type",
+        "recurring_interval",
+        "contract_line_ids.recurring_rule_type",
+        "contract_line_ids.recurring_interval",
+        "contract_line_ids.display_type",
+    )
+    def _compute_line_recurrence_warning(self):
+        for contract in self:
+            if not contract.line_recurrence:
+                contract.line_recurrence_warning = False
+                continue
+            mismatched = contract.contract_line_ids.filtered(
+                lambda line: not line.display_type
+                and not getattr(line, "is_canceled", False)
+                and (
+                    line.recurring_rule_type != contract.recurring_rule_type
+                    or line.recurring_interval
+                    != contract.recurring_interval
+                )
+            )
+            if not mismatched:
+                contract.line_recurrence_warning = False
+                continue
+            contract.line_recurrence_warning = self.env._(
+                "La recurrencia de la cabecera del contrato no coincide con "
+                "la de las líneas: %(lines)s. La cabecera no actualiza las "
+                "líneas existentes. Edite la recurrencia en cada línea o "
+                "desactive 'Recurrencia por línea' para que hereden la "
+                "cabecera.",
+                lines=", ".join(mismatched.mapped("name")),
+            )
 
     def write(self, vals):
         res = super().write(vals)

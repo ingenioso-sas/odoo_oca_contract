@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Contract form: show the combined recurrence and clarify quantity. -->
+    <record id="contract_contract_form_view_recurrence" model="ir.ui.view">
+        <field name="name">contract.contract form (recurrence label)</field>
+        <field name="model">contract.contract</field>
+        <field name="inherit_id" ref="contract.contract_contract_form_view" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='contract_line_fixed_ids']/list//field[@name='price_subtotal']"
+                position="after"
+            >
+                <field
+                    name="recurrence_label"
+                    string="Recurrencia"
+                    optional="show"
+                />
+            </xpath>
+            <xpath
+                expr="//field[@name='contract_line_ids']/list//field[@name='price_subtotal']"
+                position="after"
+            >
+                <field
+                    name="recurrence_label"
+                    string="Recurrencia"
+                    optional="show"
+                />
+            </xpath>
+            <xpath expr="//field[@name='contract_line_ids']" position="after">
+                <div class="text-muted small mt-2">
+                    La cantidad es el número de unidades por factura; no es
+                    el intervalo de recurrencia. El intervalo se configura en
+                    cada línea.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Contract line tree and reporting views. -->
+    <record id="contract_line_tree_view_recurrence" model="ir.ui.view">
+        <field name="name">contract.line list (recurrence label)</field>
+        <field name="model">contract.line</field>
+        <field name="inherit_id" ref="contract.contract_line_tree_view" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//list//field[@name='price_subtotal']"
+                position="after"
+            >
+                <field name="recurrence_label" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="contract_line_report_tree_view_recurrence" model="ir.ui.view">
+        <field name="name">contract.line report list (recurrence label)</field>
+        <field name="model">contract.line</field>
+        <field
+            name="inherit_id"
+            ref="contract.contract_line_report_tree_view"
+        />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//list//field[@name='price_subtotal']"
+                position="after"
+            >
+                <field name="recurrence_label" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Contract template line form. -->
+    <record
+        id="contract_template_line_form_view_recurrence"
+        model="ir.ui.view"
+    >
+        <field
+            name="name"
+        >contract.template.line form (recurrence label)</field>
+        <field name="model">contract.template.line</field>
+        <field
+            name="inherit_id"
+            ref="contract.contract_template_line_form_view"
+        />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//group[@name='recurrence_info']//field[@name='recurring_invoicing_type']"
+                position="after"
+            >
+                <field
+                    name="recurrence_label"
+                    readonly="1"
+                    invisible="not recurring_interval"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Contract template form: line list and quantity note. -->
+    <record id="contract_template_form_view_recurrence" model="ir.ui.view">
+        <field name="name">contract.template form (recurrence label)</field>
+        <field name="model">contract.template</field>
+        <field
+            name="inherit_id"
+            ref="contract.contract_template_form_view"
+        />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='contract_line_ids']/list//field[@name='price_subtotal']"
+                position="after"
+            >
+                <field
+                    name="recurrence_label"
+                    string="Recurrencia"
+                    optional="show"
+                />
+            </xpath>
+            <xpath expr="//field[@name='contract_line_ids']" position="after">
+                <div class="text-muted small mt-2">
+                    La cantidad es el número de unidades por factura; no es
+                    el intervalo de recurrencia. El intervalo se configura en
+                    cada línea.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Portal contract page. -->
+    <record id="portal_contract_page_recurrence" model="ir.ui.view">
+        <field name="name">portal contract page (recurrence label)</field>
+        <field name="model">contract.contract</field>
+        <field name="inherit_id" ref="contract.portal_contract_page" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//td[@name='td_recurring_interval']"
+                position="replace"
+            >
+                <td name="td_recurring_interval" class="text-end">
+                    <span t-field="line.recurrence_label" />
+                </td>
+            </xpath>
+        </field>
+    </record>
+</odoo>

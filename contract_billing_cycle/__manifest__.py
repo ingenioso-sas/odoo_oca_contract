@@ -4,7 +4,7 @@
 {
     "name": "Contract Billing Cycle",
     "summary": "Billing anchor day, first-period proration and free trial periods",
-    "version": "19.0.1.0.5",
+    "version": "19.0.1.0.6",
     "category": "Contract Management",
     "license": "AGPL-3",
     "author": "PayOnline Ing",
@@ -17,6 +17,7 @@
         "views/contract_views.xml",
         "views/contract_line_views.xml",
         "views/contract_template_views.xml",
+        "views/contract_recurrence_views.xml",
     ],
     "installable": True,
     "application": False,

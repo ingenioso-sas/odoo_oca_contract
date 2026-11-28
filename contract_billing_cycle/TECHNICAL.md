@@ -25,6 +25,29 @@ Added to `contract.template` and inherited by `contract.contract`:
 | `free_trial_unit` | Trial unit: days or months |
 | `free_trial_discount` | Trial discount percentage (default 100) |
 | `skip_zero_invoices` | Skip invoices whose total is zero |
+| `line_recurrence_warning` | Warning when the header recurrence differs from the lines |
+
+## Recurrence display
+
+`contract.template.line.recurrence_label` is a computed label combining the
+interval, rule and invoicing type, for example:
+
+```text
+Cada 12 meses · Pospago
+```
+
+It is shown in the contract line lists, the line form, the template line form
+and the portal contract page. This makes the real interval visible even though
+the raw recurrence fields are hidden in some lists.
+
+`contract.contract.line_recurrence_warning` is computed when
+`line_recurrence` is enabled and at least one recurring line has a different
+rule or interval from the contract header. The warning explains that the
+header does not update existing lines.
+
+The quantity remains the number of units per invoice. It is independent from
+the recurrence interval; the module only adds the warning and the explanatory
+label/note.
 
 ## Billing anchor
 
@@ -140,7 +163,9 @@ A message is posted on the contract when an invoice is skipped.
   supplier forms;
 - contract template form: same page;
 - contract line form: billing anchor and trial dates in the base, customer
-  and supplier forms.
+  and supplier forms;
+- contract line lists: combined recurrence label and quantity note;
+- portal contract page: combined recurrence label.
 
 ## Tests
 
@@ -159,4 +184,7 @@ A message is posted on the contract when an invoice is skipped.
 - entirely past trial still applied;
 - zero invoice skipped or created;
 - commercial discount on top of the prorated price;
-- template field copy.
+- template field copy;
+- combined recurrence label;
+- quantity independent from the recurrence interval;
+- header/line recurrence warning.

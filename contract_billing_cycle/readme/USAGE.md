@@ -97,6 +97,30 @@ Anual + prueba de 12 meses  → primer año cubierto por la prueba
 Trimestral + prueba de 3 meses → primer trimestre cubierto
 ```
 
+## Recurrencia por línea y cantidad
+
+En la tabla de líneas el sistema muestra una etiqueta combinada, por ejemplo:
+
+```text
+Cada 12 meses · Pospago
+```
+
+Ese es el intervalo real de la línea. No confundirlo con:
+
+- **Cantidad:** unidades que se facturan en cada factura. Una línea con
+  cantidad 1 e intervalo 12 factura una unidad cada 12 meses.
+- **Recurrencia de la cabecera:** si **Recurrencia por línea** está marcado,
+  la cabecera no actualiza las líneas existentes. Si la cabecera y las líneas
+  tienen recurrencias distintas, el contrato muestra una advertencia.
+  Edite la recurrencia en cada línea o desmarque **Recurrencia por línea**
+  para que las líneas hereden la cabecera.
+- **Total mensual recurrente (`monthly_recurring`):** es el equivalente
+  mensual del precio, no el importe de la factura.
+
+Si el precio es mensual pero se factura cada 12 meses, use cantidad 12 o un
+precio unitario igual al precio mensual × 12. El intervalo no multiplica
+automáticamente la cantidad ni el precio.
+
 ## Recalcular fechas
 
 La acción **Recalcular fechas** de la línea respeta el día de facturación
