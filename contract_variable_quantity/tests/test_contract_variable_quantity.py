@@ -58,6 +58,40 @@ class TestContractVariableQuantity(BaseCommon):
             }
         )
 
+    def test_qty_columns_are_optional(self):
+        """Variable quantity columns must be optional in the line lists."""
+        from lxml import etree
+
+        view = self.env.ref("contract.contract_contract_form_view")
+        root = etree.fromstring(view.get_combined_arch())
+        for list_name in ("contract_line_fixed_ids", "contract_line_ids"):
+            for field_name in ("qty_type", "qty_formula_id"):
+                node = root.find(
+                    f".//field[@name='{list_name}']/list/"
+                    f"field[@name='{field_name}']"
+                )
+                self.assertIsNotNone(
+                    node, f"{field_name} not found in {list_name}"
+                )
+                self.assertEqual(node.get("optional"), "hide")
+
+        view = self.env.ref("contract.contract_line_tree_view")
+        root = etree.fromstring(view.get_combined_arch())
+        for field_name in ("qty_type", "qty_formula_id"):
+            node = root.find(f".//field[@name='{field_name}']")
+            self.assertIsNotNone(node, f"{field_name} not found in tree view")
+            self.assertEqual(node.get("optional"), "hide")
+
+        view = self.env.ref("contract.contract_template_form_view")
+        root = etree.fromstring(view.get_combined_arch())
+        for field_name in ("qty_type", "qty_formula_id"):
+            node = root.find(
+                f".//field[@name='contract_line_ids']/list/"
+                f"field[@name='{field_name}']"
+            )
+            self.assertIsNotNone(node, f"{field_name} not found in template")
+            self.assertEqual(node.get("optional"), "hide")
+
     def test_check_invalid_code(self):
         with self.assertRaises(exceptions.ValidationError):
             self.formula.code = "sdsds"

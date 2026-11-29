@@ -10,8 +10,12 @@
         <field name="inherit_id" ref="contract.contract_line_tree_view" />
         <field name="arch" type="xml">
             <field name="quantity" position="before">
-                <field name="qty_type" />
-                <field name="qty_formula_id" invisible="qty_type != 'variable'" />
+                <field name="qty_type" optional="hide" />
+                <field
+                    name="qty_formula_id"
+                    invisible="qty_type != 'variable'"
+                    optional="hide"
+                />
             </field>
             <field name="quantity" position="attributes">
                 <attribute name="invisible">qty_type != 'fixed'</attribute>

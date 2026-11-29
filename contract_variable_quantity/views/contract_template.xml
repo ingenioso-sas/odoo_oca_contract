@@ -12,7 +12,7 @@
                 expr="//field[@name='contract_line_ids']//field[@name='quantity']"
                 position="before"
             >
-                <field name="qty_type" />
+                <field name="qty_type" optional="hide" />
             </xpath>
             <xpath
                 expr="//field[@name='contract_line_ids']//field[@name='quantity']"
@@ -22,6 +22,7 @@
                     name="qty_formula_id"
                     required="qty_type == 'variable'"
                     invisible="qty_type != 'variable'"
+                    optional="hide"
                 />
             </xpath>
             <xpath
