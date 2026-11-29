@@ -171,14 +171,22 @@ A message is posted on the contract when an invoice is skipped.
 
 ## Views
 
-`views/contract_line_optional_views.xml` marks the secondary contract line
-columns as optional in the contract form (both the header-level and
-line-level recurrence lists), the standalone contract line list, the
-reporting list and the contract template form.
+The optional line columns are declared in the addon that owns each field, so
+the view definition stays next to the field it describes:
 
-Odoo's native optional columns are used (`optional="show"` / `optional="hide"`),
-so the selection is per user and persisted by the web client. No custom
-configuration model is needed.
+- `contract`: core columns in the contract form (header and line recurrence
+  lists), the standalone contract line list, the reporting list and the
+  contract template form;
+- `contract_variable_quantity`: `qty_type` and `qty_formula_id`;
+- `contract_invoice_discount`: `invoice_discount_count`;
+- `contract_line_successor`: predecessor/successor and lifecycle fields
+  (already optional);
+- `contract_analytic_tag`: analytic tags (already optional);
+- `contract_billing_cycle`: `recurrence_label`.
+
+Odoo's native optional columns are used (`optional="show"` /
+`optional="hide"`), so the selection is per user and persisted by the web
+client. No custom configuration model is needed.
 
 The columns that are always visible are `product_id` and the drag handle.
 `name` is visible by default but can be hidden. `uom_id`, the analytic
