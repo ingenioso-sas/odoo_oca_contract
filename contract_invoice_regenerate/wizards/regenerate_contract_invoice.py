@@ -135,6 +135,46 @@ class ContractRegenerateInvoice(models.TransientModel):
                     )
                 )
             line = wizard.contract_line_id
+            contract = line.contract_id
+            # P0-2/P0-3 (bloqueo duro): sin regeneración en pausa/terminación.
+            if getattr(contract, "is_terminated", False) or getattr(
+                contract, "is_paused", False
+            ):
+                raise ValidationError(
+                    self.env._(
+                        "No se puede regenerar: el contrato está pausado o "
+                        "terminado."
+                    )
+                )
+            terminate_date = getattr(contract, "terminate_date", False)
+            if terminate_date and wizard.period_end > terminate_date:
+                raise ValidationError(
+                    self.env._(
+                        "El período no puede terminar después de la fecha de "
+                        "terminación del contrato."
+                    )
+                )
+            Pause = self.env.get("contract.pause")
+            if "pause_ids" in contract._fields and Pause is not None:
+                pauses = contract.pause_ids.filtered(
+                    lambda p: p.state in ("scheduled", "active")
+                    and p.start_date
+                    and p.start_date <= wizard.period_end
+                    and (
+                        p.is_indefinite
+                        or not p.end_date
+                        or p.end_date >= wizard.period_start
+                    )
+                )
+            else:
+                pauses = Pause.browse() if Pause is not None else []
+            if pauses:
+                raise ValidationError(
+                    self.env._(
+                        "El período solapa una pausa del contrato; no se puede "
+                        "regenerar servicio no prestado."
+                    )
+                )
             if line.date_start and wizard.period_start < line.date_start:
                 raise ValidationError(
                     self.env._(
@@ -150,11 +190,53 @@ class ContractRegenerateInvoice(models.TransientModel):
                     )
                 )
 
+    def _check_historical_benefits(self):
+        """P1-5 (bloqueo duro): no regenerar con beneficio expirado.
+
+        Solo expired/exhausted bloquean: son historia consumida y
+        regenerar crearía un importe distinto al original. 'inactive'
+        es una desactivación manual vigente y no bloquea: la
+        regeneración respeta la configuración actual.
+        """
+        self.ensure_one()
+        line = self.contract_line_id
+        if "invoice_discount_ids" in line._fields:
+            expired = line.invoice_discount_ids.filtered(
+                lambda rule: rule.max_invoices
+                and rule.state in ("expired", "exhausted")
+            )
+            if expired:
+                raise UserError(
+                    self.env._(
+                        "No se puede regenerar: la línea tiene beneficios "
+                        "agotados o expirados (%(rules)s).",
+                        rules=", ".join(expired.mapped("name")),
+                    )
+                )
+        Referral = self.env.get("contract.referral")
+        if Referral is not None:
+            finished = Referral.sudo().search(
+                [
+                    ("referred_contract_id", "=", line.contract_id.id),
+                    ("state", "=", "finished"),
+                ],
+                limit=1,
+            )
+            if finished:
+                raise UserError(
+                    self.env._(
+                        "No se puede regenerar: el referido está terminado."
+                    )
+                )
+
     # === ACTIONS === #
 
     def action_regenerate_invoice(self):
         self.ensure_one()
         self.contract_line_id._check_regenerate_access()
+        self.contract_line_id._check_not_paused_or_terminated()
+        self._check_period()
+        self._check_historical_benefits()
         if self.existing_invoice_ids:
             raise UserError(
                 self.env._(

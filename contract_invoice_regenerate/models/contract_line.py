@@ -25,6 +25,21 @@ class ContractLine(models.Model):
                 _("Solo los administradores pueden regenerar facturas de contrato.")
             )
 
+    def _check_not_paused_or_terminated(self):
+        """P0-2/P0-3 (bloqueo duro): no regenerar en pausa o terminación."""
+        self.ensure_one()
+        contract = self.contract_id
+        if getattr(contract, "is_terminated", False) or getattr(
+            contract, "is_paused", False
+        ):
+            raise UserError(
+                _(
+                    "No se puede regenerar ni recalcular: el contrato está "
+                    "pausado o terminado."
+                )
+            )
+        return contract
+
     # === INVOICE PERIOD HELPERS === #
 
     def _get_contract_invoice_lines(self):
@@ -163,6 +178,7 @@ class ContractLine(models.Model):
         """Recalculate the dates from the invoices that still exist."""
         self.ensure_one()
         self._check_regenerate_access()
+        self._check_not_paused_or_terminated()
         if self.display_type and not self.is_recurring_note:
             raise UserError(
                 _(
@@ -197,6 +213,7 @@ class ContractLine(models.Model):
         """Open the wizard to recreate the next missing period."""
         self.ensure_one()
         self._check_regenerate_access()
+        self._check_not_paused_or_terminated()
         if self.display_type and not self.is_recurring_note:
             raise UserError(
                 _(

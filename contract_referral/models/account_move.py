@@ -67,6 +67,9 @@ class AccountMove(models.Model):
                                 }
                             )
                         continue
+                    # P1-5: unicidad por periodo, no solo por factura.
+                    if referral._has_commission_for_period(invoice):
+                        continue
                     commission_model.create(
                         {
                             "referral_id": referral.id,

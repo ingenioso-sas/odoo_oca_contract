@@ -392,6 +392,55 @@ class ContractReferral(models.Model):
         ]
         return bool(self.env["account.move"].sudo().search_count(domain))
 
+    def _get_invoice_period(self, invoice):
+        """Return (start, end) of the invoice period for duplicate check."""
+        starts = []
+        ends = []
+        for line in invoice.invoice_line_ids:
+            start = getattr(line, "contract_period_start", False)
+            end = getattr(line, "contract_period_end", False)
+            if start and end:
+                starts.append(start)
+                ends.append(end)
+        if starts and ends:
+            return min(starts), max(ends)
+        inv_date = invoice.invoice_date or invoice.date
+        return inv_date, inv_date
+
+    def _has_commission_for_period(self, invoice):
+        """P1-5: True si ya hay comisión del referido para el mismo periodo.
+
+        Unicidad por periodo solapado, no por factura: evita duplicar la
+        comisión del referente al regenerar o reemitir la factura del
+        referido. Sin recalcular histórico: solo lectura.
+        """
+        self.ensure_one()
+        start, end = self._get_invoice_period(invoice)
+        if not start or not end:
+            return False
+        commissions = (
+            self.env["contract.referral.commission"]
+            .sudo()
+            .search(
+                [
+                    ("referral_id", "=", self.id),
+                    ("is_adjustment", "=", False),
+                    ("state", "!=", "cancelled"),
+                    ("invoice_id", "!=", invoice.id),
+                ]
+            )
+        )
+        for commission in commissions:
+            other = commission.invoice_id
+            if not other or not other.exists():
+                continue
+            other_start, other_end = self._get_invoice_period(other)
+            if not other_start or not other_end:
+                continue
+            if start <= other_end and other_start <= end:
+                return True
+        return False
+
     def _mark_referred_discount_lost(self):
         self.ensure_one()
         if self.referred_discount_lost:

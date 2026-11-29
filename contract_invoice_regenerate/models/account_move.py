@@ -31,14 +31,25 @@ class AccountMove(models.Model):
             )
 
     def unlink(self):
-        """Keep the contract line dates in sync after deleting draft invoices."""
+        """Keep the contract line dates in sync after deleting draft invoices.
+
+        P0-2/P0-3 (bloqueo duro): no recalcular fechas si el contrato está
+        pausado o terminado, para no pisar sucesoras ni reabrir facturación.
+        En ese caso el borrado se permite pero se deja traza en el chatter,
+        ya que las fechas quedan pendientes de recalcular al reanudar.
+        """
         if not self.env.context.get("contract_skip_recalculate"):
-            contract_lines = (
-                self.filtered(lambda move: move.state != "posted")
-                .invoice_line_ids.contract_line_id
+            draft_lines = self.filtered(
+                lambda move: move.state != "posted"
+            ).invoice_line_ids.contract_line_id
+            contract_lines = draft_lines.filtered(
+                lambda line: not getattr(line.contract_id, "is_paused", False)
+                and not getattr(line.contract_id, "is_terminated", False)
             )
+            skipped_lines = draft_lines - contract_lines
         else:
             contract_lines = self.env["contract.line"]
+            skipped_lines = self.env["contract.line"]
         result = super().unlink()
         for line in contract_lines:
             try:
@@ -47,6 +58,20 @@ class AccountMove(models.Model):
                 _logger.warning(
                     "Could not recalculate dates for contract line %s after "
                     "deleting invoices.",
+                    line.id,
+                    exc_info=True,
+                )
+        for line in skipped_lines:
+            try:
+                line.contract_id.message_post(
+                    body=self.env._(
+                        "Se eliminó una factura en borrador sin recalcular "
+                        "fechas porque el contrato está pausado o terminado."
+                    )
+                )
+            except Exception:  # noqa: BLE001 - chatter nunca bloquea
+                _logger.warning(
+                    "Could not post skip-recalculate notice for line %s.",
                     line.id,
                     exc_info=True,
                 )

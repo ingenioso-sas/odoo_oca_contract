@@ -4,7 +4,7 @@
 {
     "name": "Contract Invoicing Consistency",
     "summary": "Validate contract invoice dates and warn about mixed invoicing types",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.3",
     "category": "Contract Management",
     "license": "AGPL-3",
     "author": "PayOnline Ing",

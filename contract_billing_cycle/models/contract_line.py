@@ -6,6 +6,7 @@ import calendar
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ContractLine(models.Model):
@@ -222,6 +223,23 @@ class ContractLine(models.Model):
             "contract_variable_qty_prorated",
             raise_if_not_found=False,
         )
+
+    @api.constrains("contract_id", "qty_formula_id")
+    def _check_anchor_qty_formula(self):
+        """P1-2 (bloqueo duro): ancla + fórmula manual = doble prorrateo."""
+        for line in self:
+            anchor = getattr(line.contract_id, "billing_anchor_day", 1) or 1
+            formula = getattr(line, "qty_formula_id", False)
+            if anchor != 1 and formula and not line._uses_prorated_quantity_formula():
+                raise ValidationError(
+                    self.env._(
+                        "La línea %(line)s combina día de facturación "
+                        "(%(anchor)s) con fórmula de cantidad manual. Use la "
+                        "fórmula prorrateada o vuelva el ancla a 1.",
+                        line=line.display_name,
+                        anchor=anchor,
+                    )
+                )
 
     def _prepare_invoice_line(self):
         """Prorate the price when the period is partial.

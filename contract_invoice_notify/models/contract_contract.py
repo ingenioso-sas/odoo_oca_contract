@@ -5,6 +5,7 @@ import logging
 from markupsafe import Markup
 
 from odoo import _, api, fields, models, tools
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -329,6 +330,10 @@ class ContractContract(models.Model):
     def _send_overdue_digest(self, invoices=None):
         """Send one digest per contract through the configured channels."""
         self.ensure_one()
+        if getattr(self, "is_paused", False) or getattr(
+            self, "is_terminated", False
+        ):
+            return False
         if not self.overdue_reminder_enabled:
             return False
         if self._is_overdue_reminder_opted_out():
@@ -399,7 +404,10 @@ class ContractContract(models.Model):
             *[row[0] for row in grouped_lines if row[0]]
         )
         contracts = candidate_lines.mapped("contract_id").filtered(
-            lambda c: c.overdue_reminder_enabled and c.contract_type == "sale"
+            lambda c: c.overdue_reminder_enabled
+            and c.contract_type == "sale"
+            and not getattr(c, "is_paused", False)
+            and not getattr(c, "is_terminated", False)
         )
         count = 0
         in_test_mode = bool(tools.config.get("test_enable"))
@@ -422,6 +430,15 @@ class ContractContract(models.Model):
     def action_resend_last_invoice_notification(self):
         """Manual resend for support (uses the configured channels)."""
         self.ensure_one()
+        if getattr(self, "is_paused", False) or getattr(
+            self, "is_terminated", False
+        ):
+            raise UserError(
+                self.env._(
+                    "No se puede reenviar: el contrato está pausado o "
+                    "terminado."
+                )
+            )
         invoices = (
             self._get_related_invoices()
             .filtered(lambda m: m.state == "posted" and m.move_type == "out_invoice")

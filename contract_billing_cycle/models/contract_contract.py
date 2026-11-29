@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ContractContract(models.Model):
@@ -61,13 +62,20 @@ class ContractContract(models.Model):
         return res
 
     def _prepare_recurring_invoices_values(self, date_ref=False):
-        """Build invoice values and optionally drop zero-total invoices."""
+        """Build invoice values and optionally drop zero-total invoices.
+
+        P0-4 (bloqueo duro): no se permite omitir facturas en cero si el
+        contrato usa beneficios con conteo (max_invoices/max_months) o
+        referidos activos, porque las fechas avanzarían sin consumir el
+        beneficio ni generar documento.
+        """
         invoices_values = []
         for contract in self:
             values = super(
                 ContractContract, contract
             )._prepare_recurring_invoices_values(date_ref=date_ref)
             if contract.skip_zero_invoices:
+                contract._check_skip_zero_compatible()
                 filtered = [
                     vals
                     for vals in values
@@ -83,6 +91,89 @@ class ContractContract(models.Model):
                 values = filtered
             invoices_values.extend(values)
         return invoices_values
+
+    def _check_skip_zero_compatible(self):
+        """Raise if skip_zero would corrupt counted benefits."""
+        self.ensure_one()
+        Discount = self.env["contract.invoice.discount"]
+        # Contados: max_invoices limitado o vigencia con fecha fin.
+        # Se excluye la prueba gratuita (is_free_trial): omitir ceros
+        # durante el trial es el uso previsto del flag.
+        discount_domain = [
+            ("contract_id", "=", self.id),
+            ("active", "=", True),
+            "|",
+            ("max_invoices", "!=", 0),
+            ("date_end", "!=", False),
+        ]
+        if "is_free_trial" in Discount._fields:
+            discount_domain = [
+                ("contract_id", "=", self.id),
+                ("active", "=", True),
+                ("is_free_trial", "=", False),
+                "|",
+                ("max_invoices", "!=", 0),
+                ("date_end", "!=", False),
+            ]
+        discount_rules = Discount.sudo().search(discount_domain, limit=1)
+        if discount_rules:
+            raise ValidationError(
+                self.env._(
+                    "No se puede omitir facturas en cero: el contrato usa "
+                    "descuentos con límite (máximo de facturas o fecha fin). "
+                    "Desactive 'Omitir facturas en cero' o quite el límite."
+                )
+            )
+        Referral = self.env.get("contract.referral")
+        if Referral is not None:
+            referrals = Referral.sudo().search(
+                [
+                    ("referred_contract_id", "=", self.id),
+                    ("state", "=", "active"),
+                ],
+                limit=1,
+            )
+            if referrals:
+                raise ValidationError(
+                    self.env._(
+                        "No se puede omitir facturas en cero: el contrato "
+                        "tiene un referido activo. Desactive la omisión."
+                    )
+                )
+
+    @api.constrains("skip_zero_invoices", "billing_anchor_day")
+    def _check_skip_zero_enabled(self):
+        for contract in self.filtered("skip_zero_invoices"):
+            contract._check_skip_zero_compatible()
+        self._check_anchor_lines_compatible()
+
+    def _check_anchor_lines_compatible(self):
+        """Dispara el control ancla+fórmula al cambiar el ancla en cabecera.
+
+        El constrains de línea (contract_id, qty_formula_id) no se dispara
+        cuando solo cambia billing_anchor_day en el contrato, por eso se
+        revalida aquí.
+        """
+        for contract in self:
+            anchor = getattr(contract, "billing_anchor_day", 1) or 1
+            if anchor == 1:
+                continue
+            bad_lines = contract.contract_line_ids.filtered(
+                lambda line, anchor_day=anchor: getattr(
+                    line, "qty_formula_id", False
+                )
+                and not line._uses_prorated_quantity_formula()
+            )
+            if bad_lines:
+                raise ValidationError(
+                    self.env._(
+                        "El día de facturación (%(anchor)s) es incompatible "
+                        "con fórmula de cantidad manual en: %(lines)s. Use "
+                        "la fórmula prorrateada o vuelva el ancla a 1.",
+                        anchor=anchor,
+                        lines=", ".join(bad_lines.mapped("display_name")),
+                    )
+                )
 
     def _is_zero_invoice_vals(self, vals):
         currency = (
