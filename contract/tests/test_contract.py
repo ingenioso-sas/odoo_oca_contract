@@ -1760,6 +1760,64 @@ class TestContract(TestContractBase):
         self.assertEqual(line.recurring_interval, 12)
         self.assertEqual(line.recurring_invoicing_type, "post-paid")
 
+    def test_contract_line_optional_columns(self):
+        """Core contract line columns must be optional in the base views."""
+        from lxml import etree
+
+        view = self.env.ref("contract.contract_contract_form_view")
+        root = etree.fromstring(view.get_combined_arch())
+        common = {
+            "uom_id": "hide",
+            "automatic_price": "hide",
+            "price_unit": "show",
+            "discount": "show",
+            "date_end": "hide",
+        }
+        for list_name in ("contract_line_fixed_ids", "contract_line_ids"):
+            for field_name, optional in common.items():
+                node = root.find(
+                    f".//field[@name='{list_name}']/list/"
+                    f"field[@name='{field_name}']"
+                )
+                self.assertIsNotNone(
+                    node, f"{field_name} not found in {list_name}"
+                )
+                self.assertEqual(node.get("optional"), optional)
+        node = root.find(
+            ".//field[@name='contract_line_fixed_ids']/list/"
+            "field[@name='price_subtotal']"
+        )
+        self.assertEqual(node.get("optional"), "show")
+
+        view = self.env.ref("contract.contract_line_tree_view")
+        root = etree.fromstring(view.get_combined_arch())
+        for field_name, optional in common.items():
+            node = root.find(f".//field[@name='{field_name}']")
+            self.assertIsNotNone(
+                node, f"{field_name} not found in contract_line_tree_view"
+            )
+            self.assertEqual(node.get("optional"), optional)
+
+        view = self.env.ref("contract.contract_line_report_tree_view")
+        root = etree.fromstring(view.get_combined_arch())
+        report_common = {
+            "quantity": "show",
+            "uom_id": "hide",
+            "price_unit": "show",
+            "discount": "show",
+            "price_subtotal": "show",
+            "date_start": "show",
+            "date_end": "hide",
+            "recurring_next_date": "show",
+        }
+        for field_name, optional in report_common.items():
+            node = root.find(f".//field[@name='{field_name}']")
+            self.assertIsNotNone(
+                node,
+                f"{field_name} not found in contract_line_report_tree_view",
+            )
+            self.assertEqual(node.get("optional"), optional)
+
     def test_currency(self):
         currency_eur = self.env.ref("base.EUR")
         currency_cad = self.env.ref("base.CAD")

@@ -179,26 +179,30 @@
                                         name="analytic_distribution"
                                         widget="analytic_distribution"
                                         groups="analytic.group_analytic_accounting"
+                                        optional="hide"
                                     />
-                                    <field name="quantity" />
+                                    <field name="quantity" optional="show" />
                                     <field
                                         name="uom_id"
                                         context="{'active_test': True}"
+                                        optional="hide"
                                     />
                                     <field
                                         name="automatic_price"
                                         column_invisible="parent.contract_type == 'purchase'"
+                                        optional="hide"
                                     />
                                     <field
                                         name="price_unit"
                                         readonly="automatic_price"
+                                        optional="show"
                                     />
                                     <field
                                         name="specific_price"
                                         column_invisible="True"
                                     />
-                                    <field name="discount" />
-                                    <field name="price_subtotal" />
+                                    <field name="discount" optional="show" />
+                                    <field name="price_subtotal" optional="show" />
                                     <field
                                         name="recurring_interval"
                                         column_invisible="True"
@@ -216,10 +220,11 @@
                                         column_invisible="True"
                                     />
                                     <field name="date_start" column_invisible="True" />
-                                    <field name="date_end" />
+                                    <field name="date_end" optional="hide" />
                                     <field
                                         name="last_date_invoiced"
                                         groups="base.group_no_one"
+                                        optional="hide"
                                     />
                                     <field
                                         name="create_invoice_visibility"
@@ -269,25 +274,29 @@
                                         name="analytic_distribution"
                                         widget="analytic_distribution"
                                         groups="analytic.group_analytic_accounting"
+                                        optional="hide"
                                     />
-                                    <field name="quantity" />
+                                    <field name="quantity" optional="show" />
                                     <field
                                         name="uom_id"
                                         context="{'active_test': True}"
+                                        optional="hide"
                                     />
                                     <field
                                         name="automatic_price"
                                         column_invisible="parent.contract_type == 'purchase'"
+                                        optional="hide"
                                     />
                                     <field
                                         name="price_unit"
                                         readonly="automatic_price"
+                                        optional="show"
                                     />
                                     <field
                                         name="specific_price"
                                         column_invisible="True"
                                     />
-                                    <field name="discount" />
+                                    <field name="discount" optional="show" />
                                     <field name="price_subtotal" optional="hide" />
                                     <field
                                         name="recurring_interval"
@@ -301,11 +310,16 @@
                                         name="recurring_invoicing_type"
                                         column_invisible="True"
                                     />
-                                    <field name="date_start" required="1" />
-                                    <field name="date_end" />
+                                    <field
+                                        name="date_start"
+                                        required="1"
+                                        optional="show"
+                                    />
+                                    <field name="date_end" optional="hide" />
                                     <field
                                         name="recurring_next_date"
                                         required="next_period_date_end"
+                                        optional="show"
                                     />
                                     <field
                                         name="last_date_invoiced"

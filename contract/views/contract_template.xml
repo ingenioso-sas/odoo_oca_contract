@@ -67,23 +67,29 @@
                                     />
                                     <field name="sequence" widget="handle" />
                                     <field name="product_id" />
-                                    <field name="name" widget="section_and_note_text" />
-                                    <field name="quantity" />
-                                    <field name="uom_id" />
+                                    <field
+                                        name="name"
+                                        widget="section_and_note_text"
+                                        optional="show"
+                                    />
+                                    <field name="quantity" optional="show" />
+                                    <field name="uom_id" optional="hide" />
                                     <field
                                         name="automatic_price"
                                         column_invisible="parent.contract_type == 'purchase'"
+                                        optional="hide"
                                     />
                                     <field
                                         name="price_unit"
                                         readonly="automatic_price"
+                                        optional="show"
                                     />
                                     <field
                                         name="specific_price"
                                         column_invisible="True"
                                     />
-                                    <field name="discount" />
-                                    <field name="price_subtotal" />
+                                    <field name="discount" optional="show" />
+                                    <field name="price_subtotal" optional="show" />
                                     <field
                                         name="recurring_rule_type"
                                         column_invisible="True"
