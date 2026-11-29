@@ -158,13 +158,13 @@
                 expr="//field[@name='contract_line_fixed_ids']//list//field[@name='discount']"
                 position="after"
             >
-                <field name="invoice_discount_count" optional="show" />
+                <field name="invoice_discount_count" optional="hide" />
             </xpath>
             <xpath
                 expr="//field[@name='contract_line_ids']//list//field[@name='discount']"
                 position="after"
             >
-                <field name="invoice_discount_count" optional="show" />
+                <field name="invoice_discount_count" optional="hide" />
             </xpath>
         </field>
     </record>

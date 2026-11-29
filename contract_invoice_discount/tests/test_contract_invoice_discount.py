@@ -79,6 +79,26 @@ class TestContractInvoiceDiscount(TestContractBase):
         )
         return contract, period_start, period_end
 
+    def test_invoice_discount_count_column_is_optional(self):
+        """The discount count column must be optional and hidden by default."""
+        from lxml import etree
+
+        view = self.env.ref("contract.contract_contract_form_view")
+        root = etree.fromstring(view.get_combined_arch())
+        for list_name in ("contract_line_fixed_ids", "contract_line_ids"):
+            node = root.find(
+                f".//field[@name='{list_name}']/list/"
+                "field[@name='invoice_discount_count']"
+            )
+            self.assertIsNotNone(node, f"missing in {list_name}")
+            self.assertEqual(node.get("optional"), "hide")
+
+        view = self.env.ref("contract.contract_line_tree_view")
+        root = etree.fromstring(view.get_combined_arch())
+        node = root.find(".//field[@name='invoice_discount_count']")
+        self.assertIsNotNone(node)
+        self.assertEqual(node.get("optional"), "hide")
+
     def test_next_invoice_start_mode_uses_next_period(self):
         contract, period_start, _period_end = self._backdated_contract()
         rule = self._add_rule(
